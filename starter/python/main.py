@@ -24,7 +24,17 @@ import os
 import sys
 import urllib.error
 import urllib.request
+import argparse
 
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "-p",
+    dest="prompt",
+    default="Say hello in one short sentence.",
+)
+
+args = parser.parse_args()
+prompt = args.prompt
 
 def load_dotenv(path):
     """
@@ -68,12 +78,14 @@ def call_llm(base_url, api_key, model, messages):
             "Authorization": "Bearer " + api_key,
             # Some providers block Python's default User-Agent, so send our own.
             "User-Agent": "my-coding-harness/0.1",
-        },
+        }, 
         method="POST",
     )
     # urlopen raises urllib.error.HTTPError for 4xx/5xx responses and
     # urllib.error.URLError when the server can't be reached.
     # TODO(phase 0): catch those and print a friendly message instead of a crash.
+
+    
     with urllib.request.urlopen(request, timeout=120) as response:
         return json.loads(response.read().decode("utf-8"))   # bytes -> JSON text -> dict
 
@@ -112,6 +124,7 @@ def main():
 
     # TODO(phase 0): print the token usage (data["usage"]) to stderr, so it does
     #                not mix with the answer on stdout.
+    print(f"Token usage: {data.get('usage', {})}", file=sys.stderr)
     return 0
 
 
